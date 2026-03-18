@@ -22,6 +22,12 @@ if ($_POST['id']) {
 
                     $validarEmail = $db->validarDatos('email', 'usuarios', $email);
                     if ($validarEmail == 0) {
+
+                        //objeto instaciado
+                        $hasher = new PasswordHash(8, FALSE);
+                        //generando el hash encriptado de la contraseña
+                        $hash = $hasher->HashPassword($contrasena);
+
                         $validarEmail = $db->validarDatos('email', 'usuarios', $email);
 
                         $db->preparar("UPDATE usuarios
@@ -33,7 +39,7 @@ if ($_POST['id']) {
                                 edad = ?
                             WHERE idUsuario = ?");
 
-                        $db->prep()->bind_param('ssisii', $email, $contrasena, $telefono, $direccion, $edad, $id);
+                        $db->prep()->bind_param('ssisii', $email, $hash, $telefono, $direccion, $edad, $id);
 
                         if (!empty($_FILES['foto']['name'])) {
                             if (validarFoto($nombre, true)) {

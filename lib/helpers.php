@@ -53,6 +53,7 @@ function validarFoto($nombre, $update = false)
 
 function borrarCarpetas($dir)
 {
+    if (!file_exists($dir)) return;
 
     $gestor = opendir($dir);
     while (false !== ($archivo = readdir($gestor))) {
@@ -101,13 +102,18 @@ function crearUsuarios($datos = null)
 
                         if ($validarEmail == 0) {
 
+                            //objeto instaciado
+                            $hasher = new PasswordHash(8, FALSE);
+                            //generando el hash encriptado de la contraseña
+                            $hash = $hasher->HashPassword($contrasena);
+
                             $fecha = time();
 
                             if (validarFoto($nombre)) {
                                 //echo "<img class='img-responsive' src='$rutaSubida' alt=''>";
                                 if ($db->preparar("INSERT INTO usuarios (nombre, apellido, email, contrasena,
                                         cedula, telefono, direccion, edad, ciudad, departamento, codigopostal, imagen, fecha, rol) 
-                                        VALUES ('$nombre', '$apellido', '$email', '$contrasena', 
+                                        VALUES ('$nombre', '$apellido', '$email', '$hash', 
                                         $cedula, $telefono, '$direccion', $edad, '$ciudad', '$departamento', $codigopostal,'$rutaSubida','$fecha', '$rol')")) {
 
                                     $db->ejecutar();

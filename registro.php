@@ -35,11 +35,19 @@
 
                         if (strlen($contrasena) > 6) {
 
+                            //comprobar contraseña
+                            //$hasher->CheckPassword($contrasena, $dbcontrasena)
+
                             if ($contrasena == $conficontrasena) {
 
                                 $validarEmail = $db->validarDatos('email', 'usuarios', $email);
 
                                 if ($validarEmail == 0) {
+
+                                    //objeto instaciado
+                                    $hasher = new PasswordHash(8, FALSE);
+                                    //generando el hash encriptado de la contraseña
+                                    $hash = $hasher->HashPassword($contrasena);
 
                                     $fecha = time();
 
@@ -47,7 +55,7 @@
                                         //echo "<img class='img-responsive' src='$rutaSubida' alt=''>";
                                         if ($db->preparar("INSERT INTO usuarios (nombre, apellido, email, contrasena,
                                         cedula, telefono, direccion, edad, ciudad, departamento, codigopostal, imagen, fecha) 
-                                        VALUES ('$nombre', '$apellido', '$email', '$contrasena', 
+                                        VALUES ('$nombre', '$apellido', '$email', '$hash', 
                                         $cedula, $telefono, '$direccion', $edad, '$ciudad', '$departamento', $codigopostal,'$rutaSubida','$fecha')")) {
 
                                             $db->ejecutar();
@@ -73,6 +81,8 @@
 
                         echo "<div class='alert alert-danger' role='alert'>¡Error! El email no es valido.</div>";
                     }
+                } else {
+                    echo "<div class='alert alert-danger' role='alert'>Los campos no pueden estar vacios.</div>";
                 }
             }
 

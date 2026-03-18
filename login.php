@@ -47,19 +47,19 @@
 
                             if ($email == $dbemail) {
 
+                                if (strlen($contrasena) > 72) {
+                                    trigger_error("La contraseña no puede exceder los 72 caracteres", E_USER_ERROR);
+                                    exit;
+                                }
+
                                 //objeto instaciado
                                 $hasher = new PasswordHash(8, FALSE);
                                 //generando el hash encriptado de la contraseña
-                                $hash = $hasher->HashPassword($contrasena);
+                                //$hash = $hasher->HashPassword($contrasena);
 
                                 //comprobar contraseña
-                                if ($hasher->CheckPassword($contrasena, $hash)) {
-                                    echo "<br>Clave correcta";
-                                } else {
-                                    echo "<br>Clave mala";
-                                }
 
-                                if ($contrasena == $dbcontrasena) {
+                                if ($hasher->CheckPassword($contrasena, $dbcontrasena)) {
 
                                     $_SESSION['idUsuario'] = $id;
                                     $_SESSION['nombre'] = $dbnombreCompleto;
